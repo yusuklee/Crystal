@@ -9,7 +9,9 @@ _workspace
 __pycache__
 roberta_veracity
 crystal/data/event/embeddings.npy
-crystal/data/keyword
+crystal/data/keyword/*
+!crystal/data/keyword/cc_keywords.jsonl
+!crystal/data/keyword/demo_front.json
 crystal/data/veracity
 crystal/web/_cache
 *.pdf

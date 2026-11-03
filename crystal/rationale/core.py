@@ -9,9 +9,11 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA_DIR = os.path.join(ROOT, "crystal", "data")
 ARTICLES_PATH = os.path.join(DATA_DIR, "articles.jsonl")
 CACHE_PATH = os.path.join(DATA_DIR, "rationale_cache.jsonl")
+LIME_CACHE_PATH = os.path.join(DATA_DIR, "rationale_cache_lime.jsonl")  # 2026-11-03 LIME 키워드 모드 전용 설명 캐시 (IG 기준 설명과 분리)
+LIME_MASKED_CACHE_PATH = os.path.join(DATA_DIR, "rationale_cache_lime_masked.jsonl")  # 인물명 마스킹 모델 키워드 전용
 PROMPT_DIR = os.path.join(HERE, "prompts")
-DEFAULT_MODEL = "gemini-3.5-flash-lite"  # gemini-2.5-flash-lite/flash는 이 키에서 404(신규 사용자 제공 종료)
-FALLBACK_MODEL = "gemini-3.5-flash"
+DEFAULT_MODEL = os.environ.get("CRYSTAL_GEMINI_MODEL", "gemini-3.5-flash-lite")  # 2026-11-03 사용자 지시: 캐시에 없을 때만 온라인 생성, flash-lite
+FALLBACK_MODEL = "gemini-3.5-flash"  # flash-lite 불가 시
 BODY_LIMIT = 2500
 OPENING_LIMIT = 500
 GEN_CONFIG = {"temperature": 0.2, "response_mime_type": "application/json"}
@@ -131,7 +133,10 @@ class Gemini:
             time.sleep(wait)
         self.last = time.time()
         self.calls += 1
-        r = self.client.models.generate_content(model=model, contents=prompt, config=types.GenerateContentConfig(**GEN_CONFIG))
+        kw = dict(GEN_CONFIG)
+        if "lite" not in model:  # lite 계열은 thinking_config를 받지 않음(400)
+            kw["thinking_config"] = types.ThinkingConfig(thinking_budget=0)  # 두 문장 설명에 thinking 불필요(속도·비용)
+        r = self.client.models.generate_content(model=model, contents=prompt, config=types.GenerateContentConfig(**kw))
         return r.text or ""
 
     def generate(self, prompt):

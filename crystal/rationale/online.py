@@ -1,9 +1,11 @@
 """웹 온라인 호출: 캐시에 없으면 그 자리에서 생성해 캐시에 더한다 (PRISM의 'Analyzing context...')."""
 import json
+import os
 
 from crystal.rationale import core
 
 _cache = None
+_cache_orig = None  # verdict·contrast는 원래 캐시에 쓴다
 _llm = None
 _articles = None
 
@@ -11,7 +13,9 @@ _articles = None
 def _state(articles):
     global _cache, _llm, _articles
     if _cache is None:
-        _cache = core.Cache()
+        mode = os.environ.get("CRYSTAL_KEYWORDS", "ig")
+        path = {"lime": core.LIME_CACHE_PATH, "lime_masked": core.LIME_MASKED_CACHE_PATH, "ig_masked": core.LIME_MASKED_CACHE_PATH, "ig_sent": core.LIME_MASKED_CACHE_PATH, "cc": core.LIME_MASKED_CACHE_PATH}.get(mode, core.CACHE_PATH)
+        _cache = core.Cache(path)
     if _llm is None:
         _llm = core.Gemini()
     if articles is None:
@@ -24,6 +28,11 @@ def _state(articles):
 def get_rationale(article_id, kind, key, articles=None):
     """kind: keyword(key=phrase) / verdict(key="") / contrast(key=상대 article_id). 반환: str, contrast는 dict."""
     cache, llm, articles = _state(articles)
+    if kind != "keyword":
+        global _cache_orig
+        if _cache_orig is None:
+            _cache_orig = core.Cache(core.CACHE_PATH)
+        cache = _cache_orig
     hit = cache.get(article_id, kind, key)
     if hit is not None and kind == "contrast":
         hit = json.loads(hit)

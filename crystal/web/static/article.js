@@ -15,20 +15,20 @@
   function renderMain(compact) {
     const meta = compact
       ? `${C.chip(label)}<span class="prob">${C.pct(art.prob)}</span>`
-      : `${C.chip(label)}<span>Predicted veracity · click a highlighted phrase to see why it signals the verdict</span>`;
+      : `${C.chip(label)}`;  // 2026-11-03 안내 문구 제거 (사용자 지시)
     main.innerHTML = `<h1 class="${art.title.length > 90 ? "long" : ""}">${C.esc(art.title)}</h1><div class="meta">${meta}</div>${C.highlight(art.body, art.keywords, "body", label)}`;
     C.bindKeywords(main, art, label);
   }
 
   function renderSide() {
-    const conf = art.pred_prob_fake == null ? null : 1 - art.pred_prob_fake;
+    const conf = art.prob; // 판정된 라벨의 확률 (서버 prob_of와 동일 기준, 2026-11-03)
     const bar = `<div class="vbar ${label === 1 ? "lv4" : "lv0"}"><span>${C.name(label)}</span>${conf == null ? "" : `<span class="pc">${C.pct(conf, 2)}</span>`}</div>`;
     const opp = art.counterparts.filter(c => c.final_label !== label).slice(0, 2);
     const cps = opp.length
       ? opp.map(c => `<div class="bin ${c.final_label === 1 ? "l4" : "l0"}"><div class="cp" data-id="${C.esc(c.article_id)}"><div class="t">${C.esc(c.title)}</div><div class="m">${C.chip(c.final_label)}</div></div></div>`).join("")
       : `<div class="bin l2"><div class="none">no articles available</div></div>`;
     side.innerHTML = `<div class="card"><h3>Predicted Veracity</h3>${bar}
-        <button class="why-toggle">Why this verdict? <span class="car">▾</span></button><p class="why-text" hidden></p></div>
+        <button class="why-toggle"><span class="star">✦</span>Why this verdict? <span class="car">▾</span></button><p class="why-text" hidden></p></div>
       <div class="card"><h3>Explore Related Articles</h3>${cps}</div>`;
     side.querySelectorAll(".cp").forEach(el => el.addEventListener("click", () => openSplit(el.dataset.id, true)));
     const tg = side.querySelector(".why-toggle"), wt = side.querySelector(".why-text");

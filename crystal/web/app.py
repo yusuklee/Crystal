@@ -19,11 +19,11 @@ app = FastAPI(title="CRYSTAL")
 
 
 def prob_of(a):
-    """사람에게 보여주는 확률: 진짜일 확률 (1 - pred_prob_fake)."""
+    """사람에게 보여주는 확률: 판정된 라벨의 확률 (FAKE면 pred_prob_fake, TRUE면 1-pred_prob_fake). 2026-11-03 사용자 요청."""
     p = a.get("pred_prob_fake")
     if p is None:
         return None
-    return round(1 - p, 4)
+    return round(p if a.get("final_label") == 1 else 1 - p, 4)
 
 
 def card(a):
