@@ -26,3 +26,6 @@ __pycache__/
 factcheck_*.json
 roberta_veracity/train.log
 roberta_veracity/*.zip
+
+# README 화면 그림은 올린다
+!docs/screens/*.png
