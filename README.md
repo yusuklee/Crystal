@@ -116,7 +116,7 @@ flowchart LR
 | 폴더 | 내용 |
 | --- | --- |
 | `roberta_veracity/` | RoBERTa 학습 (`train.py` 단일, `train_kfold.py` 10-fold, `train_masked.py` 인물명 마스킹 모델) |
-| `crystal/veracity/` | 모델 로드·전건 판정·온도 보정 |
+| `crystal/veracity/` | 모델 로드·전체 기사 판정·온도 보정 |
 | `crystal/keyword/` | 색칠 파이프라인 (문장·단어·설명) |
 | `crystal/event/` | 같은 사건 군집·반대 진위 짝 |
 | `crystal/recsys/` | CROWN 추천·피드·진위 분포 |
@@ -142,4 +142,4 @@ python -X utf8 -m uvicorn crystal.web.app:app --port 8765
 
 ## 배경
 
-PRISM(CIKM'26 demo)의 정치 성향 축을 가짜뉴스 진위로 바꾼 것이다.
+이 데모는 PRISM(CIKM'26 demo)의 정치 성향 축을 가짜뉴스 진위로 바꿔 만들었다.
